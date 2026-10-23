@@ -56,7 +56,7 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 				state.result = r.message;
 				return r.message;
 			})
-			.finally(() => {
+			.always(() => {
 				state.isLoading = false;
 			});
 	}

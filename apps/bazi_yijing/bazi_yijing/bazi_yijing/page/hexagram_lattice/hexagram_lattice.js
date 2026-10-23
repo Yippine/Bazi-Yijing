@@ -35,7 +35,7 @@ frappe.pages['hexagram-lattice'].on_page_load = function (wrapper) {
 		return frappe
 			.call({ method: API + 'get_detail', args: { n: n } })
 			.then((r) => r.message)
-			.finally(() => (state.isLoading = false));
+			.always(() => (state.isLoading = false));
 	}
 
 	// --- 渲染層 ---

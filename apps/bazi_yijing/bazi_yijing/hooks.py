@@ -18,8 +18,12 @@ app_include_css = ["/assets/bazi_yijing/css/by_brand.css"]
 app_include_js = ["/assets/bazi_yijing/js/by_style_utils.js"]
 
 boot_session = "bazi_yijing.setup.boot_session.boot_session"
-# 登入後導向（Frappe 標準 on_session_creation → response["home_page"]，非 home_page 屬性）
-on_session_creation = "bazi_yijing.setup.boot_session.set_login_redirect"
+# 登入後導向：role_home_page 於 core get_home_page() 內被查詢，不受 LoginManager.set_user_info()
+# 覆寫時序影響（on_session_creation 寫 response["home_page"] 會被 set_user_info 蓋掉，已實測棄用）
+role_home_page = {
+	"占卜使用者": "app/bazi-yijing",
+	"命理師": "app/bazi-yijing",
+}
 
 add_to_apps_screen = [
 	{

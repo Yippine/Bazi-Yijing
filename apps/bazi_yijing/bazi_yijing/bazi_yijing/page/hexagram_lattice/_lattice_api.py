@@ -16,7 +16,9 @@ def _brief(hexagram):
 @frappe.whitelist()
 def get_lattice():
 	"""8×8 網格：列=上卦（先天序 1–8）、欄=下卦（先天序 1–8）。"""
-	frappe.has_permission("Page", throw=True)
+	# 64 卦結構為靜態展示資料（engine 常數），登入即可；勿檢查核心 Page doctype 權限（一般角色無此 doctype 讀權）
+	if frappe.session.user == "Guest":
+		frappe.throw(frappe._("請先登入"), frappe.PermissionError)
 	rows = []
 	for upper_x in range(1, 9):
 		row = []
@@ -34,7 +36,9 @@ def get_lattice():
 
 @frappe.whitelist()
 def get_detail(n):
-	frappe.has_permission("Page", throw=True)
+	# 64 卦結構為靜態展示資料（engine 常數），登入即可；勿檢查核心 Page doctype 權限（一般角色無此 doctype 讀權）
+	if frappe.session.user == "Guest":
+		frappe.throw(frappe._("請先登入"), frappe.PermissionError)
 	hexagram = Hexagram(int(n))
 	target_all = hexagram.transform(0b111111)
 	neighbors = []

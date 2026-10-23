@@ -31,19 +31,6 @@ _ICON_FIELDS = [
 ]
 
 
-def set_login_redirect(login_manager):
-	"""on_session_creation hook — 登入成功後直落品牌 workspace。
-
-	注意：這是 Frappe 標準登入導向（response["home_page"]，僅登入當下觸發一次），
-	不是 hooks.home_page 屬性（item 7 無限重導向事故的成因），不會參與後續路由。
-	"""
-	user = frappe.session.user
-	if user == "Guest":
-		return
-	if frappe.db.get_value("User", user, "user_type") == "System User":
-		frappe.local.response["home_page"] = "/app/bazi-yijing"
-
-
 def boot_session(bootinfo):
 	"""Frappe boot_session hook — 每次登入時執行。"""
 	user = frappe.session.user

@@ -39,7 +39,7 @@ frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 				state.graph = rs[0].message;
 				state.overlay = withOverlay ? rs[1].message : null;
 			})
-			.finally(() => (state.isLoading = false));
+			.always(() => (state.isLoading = false));
 	}
 
 	// --- 渲染層 ---
