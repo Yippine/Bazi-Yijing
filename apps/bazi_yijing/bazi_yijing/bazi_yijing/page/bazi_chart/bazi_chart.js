@@ -6,6 +6,7 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 		title: __('八字排盤'),
 		single_column: true,
 	});
+	page.$body = $(page.body);
 
 	let state = {
 		chart: null,          // 最近一次排盤 payload
@@ -18,6 +19,11 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 		T1: 'T1 純數學（可獨立驗證）',
 		T2: 'T2 觀察近似（節氣/均時差）',
 		T3: 'T3 系統建構（詮釋層，結構真∧預測偽）',
+	};
+	const TIER_CHIP_TEXT = {
+		T1: __('數學事實'),
+		T2: __('曆法近似'),
+		T3: __('傳統詮釋'),
 	};
 
 	function _init_page(state) {
@@ -68,7 +74,7 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 						<div class="col-sm-2"><label>${__('經度(東正)')}</label><input class="form-control" type="number" step="0.1" placeholder="121.5" data-field="longitude"></div>
 					</div>
 					<div style="margin-top:10px;display:flex;gap:12px;align-items:center">
-						<label style="margin:0"><input type="checkbox" data-field="true_solar"> ${__('真太陽時修正')} <span class="by-tier-chip" data-tier="T2">T2</span></label>
+						<label style="margin:0"><input type="checkbox" data-field="true_solar"> ${__('真太陽時修正')} <span class="by-tier-chip" data-tier="T2">${TIER_CHIP_TEXT.T2}</span></label>
 						<button class="btn btn-primary btn-sm by-btn-preview">${__('排盤（預覽）')}</button>
 						<button class="btn btn-default btn-sm by-btn-save">${__('排盤並儲存')}</button>
 						<span class="by-saved-name text-muted"></span>
@@ -139,18 +145,18 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 
 		$out.html(`
 			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
-				<h5>${__('四柱')} ${showTier ? `<span class="by-tier-chip" data-tier="T1">T1</span><span class="by-tier-chip" data-tier="T3">${__('十神')}=T3</span>` : ''}</h5>
+				<h5>${__('四柱')} ${showTier ? `<span class="by-tier-chip" data-tier="T1">${TIER_CHIP_TEXT.T1}</span><span class="by-tier-chip" data-tier="T3">${__('十神')}=${TIER_CHIP_TEXT.T3}</span>` : ''}</h5>
 				<table class="table by-pillar-table"><tbody>${godRows}</tbody></table>
 			</div>
 			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
-				<h5>${__('五行分布')} ${showTier ? '<span class="by-tier-chip" data-tier="T1">T1</span>' : ''}</h5>${wuxingRows}
+				<h5>${__('五行分布')} ${showTier ? `<span class="by-tier-chip" data-tier="T1">${TIER_CHIP_TEXT.T1}</span>` : ''}</h5>${wuxingRows}
 			</div>
 			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
-				<h5>${__('大運')} ${showTier ? '<span class="by-tier-chip" data-tier="T1">T1</span>' : ''}</h5>
+				<h5>${__('大運')} ${showTier ? `<span class="by-tier-chip" data-tier="T1">${TIER_CHIP_TEXT.T1}</span>` : ''}</h5>
 				<table class="table by-pillar-table"><tr>${luckCells}</tr></table>
 			</div>
 			<div class="frappe-card" style="padding:16px">
-				<h5>${__('DerivationChain 機制引用')}</h5>
+				<h5>${__('這是怎麼算出來的')}</h5>
 				<div class="by-derivation">${frappe.utils.escape_html(c.derivation_chain.epistemic_note || '')}</div>
 				<details open><summary>${__('四柱推導')}</summary><div class="by-derivation">${(c.derivation_chain.four_pillars || []).map(frappe.utils.escape_html).join('<br>')}</div></details>
 				<details><summary>${__('十神機制（skip-k 引用）')}</summary><div class="by-derivation">${(c.derivation_chain.ten_gods || []).map(frappe.utils.escape_html).join('<br>')}</details>

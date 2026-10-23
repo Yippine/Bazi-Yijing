@@ -3,7 +3,7 @@
 frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __('生剋引擎視覺化'),
+		title: __('五行相生相剋'),
 		single_column: true,
 	});
 
@@ -17,6 +17,8 @@ frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 
 	const API = 'bazi_yijing.bazi_yijing.page.wuxing_engine._cycle_api.get_graph';
 	const CYCLE_COLORS = ['#7c3aed', '#e53e3e', '#38a169', '#dd6b20', '#3182ce', '#d53f8c'];
+	// 五行語意色：木火土金水
+	const WUXING_COLORS = { 木: '#2F9E44', 火: '#E03131', 土: '#E8A33D', 金: '#ADB5BD', 水: '#1B2A4A' };
 
 	function _init_page(state) {
 		_render_shell(page, state);
@@ -45,13 +47,18 @@ frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 		page.$body.html(`
 			<div class="page-main-content" style="padding:16px;display:flex;gap:16px;flex-wrap:wrap">
 				<div class="frappe-card" style="padding:16px">
-					<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px">
-						<label style="margin:0">N</label>
-						<input type="number" min="2" max="12" value="5" data-field="n" class="form-control" style="width:70px">
-						<label style="margin:0">skip-k</label>
-						<select data-field="k" class="form-control" style="width:90px"></select>
-						<button class="btn btn-primary btn-sm by-btn-draw">${__('繪製')}</button>
-					</div>
+					<p class="text-muted" style="margin-bottom:8px">${__('五行之間彼此相生（依序滋養）、相剋（隔位制衡），下圖預設呈現這兩層關係。')}</p>
+					<details class="by-advanced" style="margin-bottom:12px">
+						<summary style="cursor:pointer;color:var(--text-muted,#6c757d)">${__('進階（研究模式）')}</summary>
+						<div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+							<label style="margin:0">N</label>
+							<input type="number" min="2" max="12" value="5" data-field="n" class="form-control" style="width:70px">
+							<label style="margin:0">skip-k</label>
+							<select data-field="k" class="form-control" style="width:90px"></select>
+							<button class="btn btn-primary btn-sm by-btn-draw">${__('繪製')}</button>
+						</div>
+						<div class="by-derivation" style="margin-top:6px">${__('skip-0＝相生關係、skip-1＝相剋關係；N、skip-k 可調整以檢視其他循環結構（研究用）')}</div>
+					</details>
 					<svg class="by-cycle-svg" width="420" height="420" viewBox="0 0 420 420"></svg>
 				</div>
 				<div class="frappe-card by-info-area" style="padding:16px;min-width:300px;flex:1"></div>
@@ -107,8 +114,11 @@ frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 		const nodes = g.labels
 			.map((lb, i) => {
 				const p = _node_xy(i, g.n);
-				return `<circle class="by-node" cx="${p.x}" cy="${p.y}" r="22"></circle>
-					<text class="by-node-label" x="${p.x}" y="${p.y}">${lb}</text>`;
+				const wuxingColor = WUXING_COLORS[lb];
+				const nodeStyle = wuxingColor ? ` style="fill:${wuxingColor};stroke:${wuxingColor}"` : '';
+				const textStyle = wuxingColor ? ` style="fill:#fff"` : '';
+				return `<circle class="by-node" cx="${p.x}" cy="${p.y}" r="22"${nodeStyle}></circle>
+					<text class="by-node-label" x="${p.x}" y="${p.y}"${textStyle}>${lb}</text>`;
 			})
 			.join('');
 		page.$body.find('.by-cycle-svg').html(`
@@ -125,13 +135,29 @@ frappe.pages['wuxing-engine'].on_page_load = function (wrapper) {
 		const badge = g.is_prime
 			? `<span class="by-prime-badge" style="background:#38a169">${__('N 為質數：所有 skip-k 單一哈密頓圈')}</span>`
 			: `<span class="by-prime-badge" style="background:#a0aec0">${__('N 非質數：存在拆環的 k')}</span>`;
+
+		// 五行語言：N=5 時以「木生火」「金剋木」等說法呈現關係，取代技術性圖論用語
+		let plainRelations = '';
+		if (g.n === 5 && state.overlay) {
+			const shengList = g.edges.map((e) => `${g.labels[e.a]}生${g.labels[e.b]}`).join('、');
+			const keList = state.overlay.edges.map((e) => `${state.overlay.labels[e.a]}剋${state.overlay.labels[e.b]}`).join('、');
+			plainRelations = `
+				<div style="margin-top:4px"><b>${__('相生')}</b>（${__('實線外環')}）：${shengList}</div>
+				<div style="margin-top:4px"><b>${__('相剋')}</b>（${__('虛線紅')}）：${keList}</div>
+			`;
+		}
+
 		page.$body.find('.by-info-area').html(`
 			<h5>C<sub>${g.n}</sub>(skip-${g.k})</h5>
-			<div>${badge}</div>
-			<div style="margin-top:8px">${frappe.utils.escape_html(g.note)}</div>
-			${state.overlay ? `<div class="by-derivation" style="margin-top:4px">${__('虛線紅=skip-1 剋（五角星）；實線=skip-0 生（外環）——五行雙機制 M₁⊥M₂')}</div>` : ''}
-			<div style="margin-top:8px">${__('獨立機制數')} ⌊N/2⌋ = <b>${g.mechanisms}</b></div>
-			<ul style="margin-top:8px">${cyclesText}</ul>
+			${plainRelations}
+			<details class="by-advanced" style="margin-top:8px">
+				<summary style="cursor:pointer;color:var(--text-muted,#6c757d)">${__('進階（研究模式）')}</summary>
+				<div style="margin-top:8px">${badge}</div>
+				<div style="margin-top:8px">${frappe.utils.escape_html(g.note)}</div>
+				${state.overlay ? `<div class="by-derivation" style="margin-top:4px">${__('虛線紅=skip-1 剋（五角星）；實線=skip-0 生（外環）——五行雙機制 M₁⊥M₂')}</div>` : ''}
+				<div style="margin-top:8px">${__('獨立機制數')} ⌊N/2⌋ = <b>${g.mechanisms}</b></div>
+				<ul style="margin-top:8px">${cyclesText}</ul>
+			</details>
 			<hr>
 			<div class="by-derivation">${frappe.utils.escape_html(g.epistemic_note)}</div>
 			<div class="by-derivation" style="margin-top:6px">${__('懸停邊線可見機制引用（如「木(0)生火(1)（C_5(1) skip-0）」）')}</div>

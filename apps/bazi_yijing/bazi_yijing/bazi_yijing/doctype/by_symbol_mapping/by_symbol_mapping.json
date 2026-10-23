@@ -40,39 +40,39 @@
    "reqd": 1
   },
   {
-   "description": "T1 純數學 / T2 觀察 / T3 系統建構+詮釋跳躍",
+   "description": "T1 數學事實／T2 曆法近似／T3 傳統詮釋",
    "fieldname": "epistemic_tier",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "認識論層級",
+   "label": "可信度層級",
    "options": "T1\nT2\nT3",
    "reqd": 1
   },
   {
    "fieldname": "verdict",
    "fieldtype": "Select",
-   "label": "裁決",
+   "label": "審定狀態",
    "options": "\nHold\nWeak\nFail"
   },
   {
    "fieldname": "boundary_section",
    "fieldtype": "Section Break",
-   "label": "取象邊界（C₁C₂C₃，缺一降精度）"
+   "label": "適用條件（三項越齊全越可靠）"
   },
   {
    "fieldname": "context_c1",
    "fieldtype": "Check",
-   "label": "C₁ 同系統"
+   "label": "條件一：同一象徵系統內"
   },
   {
    "fieldname": "context_c2",
    "fieldtype": "Check",
-   "label": "C₂ 近似尺度"
+   "label": "條件二：尺度相近"
   },
   {
    "fieldname": "context_c3",
    "fieldtype": "Check",
-   "label": "C₃ 歷史驗證"
+   "label": "條件三：有歷史用例"
   },
   {
    "fieldname": "source_note",

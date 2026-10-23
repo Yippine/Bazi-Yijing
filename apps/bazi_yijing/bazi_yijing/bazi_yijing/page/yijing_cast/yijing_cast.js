@@ -6,6 +6,7 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 		title: __('易經起卦'),
 		single_column: true,
 	});
+	page.$body = $(page.body);
 
 	let state = {
 		result: null,        // 最近一次起卦 payload
@@ -91,10 +92,15 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 			</div>
 			<div class="page-side-panel hidden"></div>
 			<style>
-				.by-hex-figure{display:inline-block;margin:0 14px;text-align:center}
-				.by-hex-line{width:72px;height:9px;margin:4px auto;display:flex;justify-content:space-between}
-				.by-hex-line .seg{background:var(--text-color,#333);height:100%}
-				.by-hex-line.moving .seg{background:#e53e3e}
+				.by-hex-figure{display:inline-block;margin:0 14px;text-align:center;vertical-align:middle}
+				.by-hex-figure svg{display:block;margin:0 auto}
+				.by-hex-figure .by-hex-name{font-size:20px;font-weight:600;margin-top:6px}
+				.by-hex-figure.by-hex-figure-sm .by-hex-name{font-size:13px;font-weight:600;margin-top:4px}
+				.by-hex-arrow{display:inline-block;vertical-align:middle;font-size:26px;margin:0 10px;color:var(--text-muted,#999)}
+				.by-hex-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 0}
+				.by-struct-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-start}
+				.by-struct-item{text-align:center;max-width:150px}
+				.by-struct-item p{font-size:12px;color:var(--text-muted,#6c757d);margin:6px 0 0}
 				.by-tier-chip{font-size:10px;border-radius:8px;padding:1px 6px;background:var(--bg-light-gray,#f3f3f3);border:1px solid var(--border-color,#ddd)}
 				.by-derivation{font-size:12px;color:var(--text-muted,#6c757d)}
 				.by-prompt{border-left:3px solid var(--primary,#7c3aed);padding:6px 10px;margin:8px 0;background:var(--bg-light-gray,#fafafa)}
@@ -102,26 +108,57 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 		`);
 	}
 
+	// renderHexLines(hexInt, {movingMask, size}) → SVG 字串。bit0（初爻）在最下；
+	// 陽爻=實線一條、陰爻=中斷兩段；動爻（movingMask 對應 bit）用 accent 色 #4263EB 加粗 + 右側小圓點；一般爻用 currentColor。
+	function renderHexLines(hexInt, opts) {
+		opts = opts || {};
+		const movingMask = opts.movingMask || 0;
+		const size = opts.size || 60;
+		const accent = '#4263EB';
+		const w = size;
+		const lineH = Math.max(3, Math.round(size * 0.11));
+		const gap = Math.max(2, Math.round(size * 0.07));
+		const h = 6 * lineH + 5 * gap;
+		let rows = '';
+		for (let pos = 0; pos < 6; pos++) {
+			const yang = (hexInt >> pos) & 1;
+			const moving = (movingMask >> pos) & 1;
+			const y = h - (pos + 1) * lineH - pos * gap;
+			const stroke = moving ? accent : 'currentColor';
+			const strokeW = moving ? Math.max(2, lineH) : lineH;
+			let seg;
+			if (yang) {
+				seg = `<rect x="0" y="${y}" width="${w}" height="${strokeW}" fill="${stroke}"/>`;
+			} else {
+				const segW = w * 0.42;
+				seg = `<rect x="0" y="${y}" width="${segW}" height="${strokeW}" fill="${stroke}"/>` +
+					`<rect x="${w - segW}" y="${y}" width="${segW}" height="${strokeW}" fill="${stroke}"/>`;
+			}
+			const dot = moving ? `<circle cx="${w + 6}" cy="${y + strokeW / 2}" r="${Math.max(2, lineH / 2)}" fill="${accent}"/>` : '';
+			rows += seg + dot;
+		}
+		return `<svg width="${w + 14}" height="${h}" viewBox="0 0 ${w + 14} ${h}" xmlns="http://www.w3.org/2000/svg">${rows}</svg>`;
+	}
+
 	function _render_method_default(state) {
 		page.$body.find('[data-field="cast_method"]').val(state.defaultMethod).trigger('change');
 	}
 
-	function _hex_figure(info, movingMask, label) {
-		// 爻線：position 1（bit 0）在最下；陽=整條、陰=兩段；動爻標紅
-		let lines = '';
-		for (let i = 5; i >= 0; i--) {
-			const yang = (info.n >> i) & 1;
-			const moving = movingMask !== null && (movingMask >> i) & 1;
-			lines += `<div class="by-hex-line${moving ? ' moving' : ''}" title="${__('第') + (i + 1) + __('爻')}">
-				${yang ? '<span class="seg" style="width:100%"></span>' : '<span class="seg" style="width:44%"></span><span class="seg" style="width:44%"></span>'}
-			</div>`;
-		}
-		return `<div class="by-hex-figure">
-			<div class="by-derivation">${label}</div>${lines}
-			<div><b>${info.name}</b></div>
-			<div class="by-derivation">${info.upper.symbol}${info.lower.symbol} ${info.upper.nature}${info.lower.nature}・0b${info.bits}</div>
+	function _hex_figure(info, movingMask, label, size) {
+		const svg = renderHexLines(info.n, { movingMask: movingMask || 0, size: size || 60 });
+		const small = size && size < 50 ? ' by-hex-figure-sm' : '';
+		return `<div class="by-hex-figure${small}" title="${frappe.utils.escape_html(info.name)}">
+			${label ? `<div class="by-derivation">${label}</div>` : ''}
+			${svg}
+			<div class="by-hex-name">${info.name}</div>
 		</div>`;
 	}
+
+	const STRUCT_NOTES = {
+		mutual: __('事情內部的另一層結構'),
+		inverse: __('完全相反的鏡像視角'),
+		reverse: __('換個立場倒過來看'),
+	};
 
 	function _render_result(state) {
 		const r = state.result;
@@ -138,19 +175,33 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 			.map((p) => `<div class="by-prompt">${frappe.utils.escape_html(p)}</div>`)
 			.join('');
 
+		const castChain =
+			`<div class="by-hex-row">
+				${_hex_figure(r.original, r.moving_mask, r.hamming ? __('本卦') : '', 90)}
+				${r.hamming ? `<div class="by-hex-arrow">→</div>${_hex_figure(r.resulting, null, __('之卦'), 90)}` : ''}
+			</div>`;
+
+		const structRow =
+			`<div class="by-struct-row">
+				<div class="by-struct-item">${_hex_figure(r.mutual, null, __('互卦'), 40)}<p>${STRUCT_NOTES.mutual}</p></div>
+				<div class="by-struct-item">${_hex_figure(r.inverse, null, __('錯卦'), 40)}<p>${STRUCT_NOTES.inverse}</p></div>
+				<div class="by-struct-item">${_hex_figure(r.reverse, null, __('綜卦'), 40)}<p>${STRUCT_NOTES.reverse}</p></div>
+			</div>`;
+
 		page.$body.find('.by-cast-result').html(`
 			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
-				<h5>${__('卦象結構')} ${showTier ? '<span class="by-tier-chip">T1（6-bit 運算）</span>' : ''}
-					<span class="by-derivation">${__('漢明距離')}：${r.hamming}・${r.name}</span></h5>
-				<div style="overflow-x:auto;white-space:nowrap">
-					${_hex_figure(r.original, r.moving_mask, __('本卦'))}
-					${r.hamming ? _hex_figure(r.resulting, null, __('之卦')) : ''}
-					${_hex_figure(r.mutual, null, __('互卦'))}
-					${_hex_figure(r.inverse, null, __('錯卦'))}
-					${_hex_figure(r.reverse, null, __('綜卦'))}
-				</div>
-				<details class="by-derivation"><summary>${__('起卦過程')}</summary>${(r.cast_derivation || []).map(frappe.utils.escape_html).join('<br>')}</details>
-				<details class="by-derivation"><summary>${__('卦變推導（DerivationChain）')}</summary><pre>${frappe.utils.escape_html(JSON.stringify(r.derivation, null, 1))}</pre></details>
+				<h5 style="text-align:center">${__('問題')}：${frappe.utils.escape_html(r.question)}</h5>
+				${castChain}
+				<div class="by-derivation" style="text-align:center">${__('變動爻數')}：${r.hamming}</div>
+				<details class="by-derivation"><summary>${__('研究細節')}</summary>
+					<div>${__('本卦')} n=${r.original.n}（0b${r.original.bits}）／${__('之卦')} n=${r.resulting.n}（0b${r.resulting.bits}）／moving_mask=0b${r.moving_mask.toString(2).padStart(6, '0')}</div>
+					<details><summary>${__('起卦過程')}</summary>${(r.cast_derivation || []).map(frappe.utils.escape_html).join('<br>')}</details>
+					<details><summary>${__('卦變推導（DerivationChain）')}</summary><pre>${frappe.utils.escape_html(JSON.stringify(r.derivation, null, 1))}</pre></details>
+				</details>
+			</div>
+			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
+				<h5>${__('結構卡：換個角度看同一件事')}</h5>
+				${structRow}
 			</div>
 			<div class="frappe-card" style="padding:16px;margin-bottom:16px">
 				<h5>${__('象意（欠定映射，詮釋選擇在你）')} ${showTier ? '<span class="by-tier-chip">T3</span>' : ''}</h5>

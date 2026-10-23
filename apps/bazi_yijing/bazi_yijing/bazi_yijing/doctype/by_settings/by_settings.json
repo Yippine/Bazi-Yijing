@@ -11,24 +11,25 @@
  "fields": [
   {
    "default": "0",
-   "description": "T2 近似：Meeus 均時差簡式，誤差 ±1 分",
+   "description": "依出生地經度校正時辰，較精確；不確定出生地經度時可關閉",
    "fieldname": "true_solar_default",
    "fieldtype": "Check",
-   "label": "預設啟用真太陽時"
+   "label": "排盤用真太陽時"
   },
   {
    "default": "金錢",
+   "description": "決定起卦時預設使用哪一種傳統方法（蓍草／金錢／數字皆為起卦方式，可隨時切換）",
    "fieldname": "default_cast_method",
    "fieldtype": "Select",
-   "label": "預設起卦法",
+   "label": "預設起卦方式",
    "options": "蓍草\n金錢\n數字"
   },
   {
    "default": "全顯示",
-   "description": "每筆輸出帶 T1/T2/T3 標籤（結構真 ∧ 預測偽）",
+   "description": "簡明＝純白話；完整＝附可信度標示；研究＝含推導細節",
    "fieldname": "epistemic_label_level",
    "fieldtype": "Select",
-   "label": "認識論標籤顯示層級",
+   "label": "解讀標示模式",
    "options": "全顯示\n僅T3\n隱藏"
   }
  ],

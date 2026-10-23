@@ -77,21 +77,24 @@
   {
    "fieldname": "result_section",
    "fieldtype": "Section Break",
-   "label": "排盤結果（引擎計算，唯讀）"
+   "label": "排盤結果（原始資料）"
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "pillars",
    "fieldtype": "JSON",
    "label": "四柱",
    "read_only": 1
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "hidden_stems",
    "fieldtype": "JSON",
    "label": "藏干",
    "read_only": 1
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "ten_gods",
    "fieldtype": "JSON",
    "label": "十神（T3 系統建構）",
@@ -102,12 +105,14 @@
    "fieldtype": "Column Break"
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "wuxing_distribution",
    "fieldtype": "JSON",
    "label": "五行分布",
    "read_only": 1
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "luck_cycles",
    "fieldtype": "JSON",
    "label": "大運",
@@ -116,12 +121,13 @@
   {
    "fieldname": "derivation_section",
    "fieldtype": "Section Break",
-   "label": "DerivationChain（SESE 機制引用）"
+   "label": "推導紀錄（研究用）"
   },
   {
+   "description": "原始資料，一般請從「八字排盤」頁檢視",
    "fieldname": "derivation_chain",
    "fieldtype": "JSON",
-   "label": "推導鏈",
+   "label": "推導紀錄（研究用）",
    "read_only": 1
   }
  ],

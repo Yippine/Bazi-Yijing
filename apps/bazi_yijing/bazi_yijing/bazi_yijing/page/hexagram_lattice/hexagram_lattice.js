@@ -6,6 +6,7 @@ frappe.pages['hexagram-lattice'].on_page_load = function (wrapper) {
 		title: __('六十四卦導航'),
 		single_column: true,
 	});
+	page.$body = $(page.body);
 
 	let state = {
 		lattice: null,     // 8×8 網格資料
@@ -48,14 +49,49 @@ frappe.pages['hexagram-lattice'].on_page_load = function (wrapper) {
 			</div>
 			<div class="page-side-panel hidden"></div>
 			<style>
-				.by-hex-cell{width:64px;height:52px;text-align:center;cursor:pointer;border:1px solid var(--border-color,#e2e2e2);vertical-align:middle}
+				.by-hex-cell{width:56px;height:56px;text-align:center;cursor:pointer;border:1px solid var(--border-color,#e2e2e2);vertical-align:middle}
 				.by-hex-cell:hover{background:var(--bg-light-gray,#f5f0ff)}
 				.by-hex-cell.selected{outline:2px solid var(--primary,#7c3aed)}
-				.by-hex-cell .bits{font-size:9px;color:var(--text-muted,#999)}
+				.by-hex-cell svg{display:block;margin:2px auto 0}
 				.by-jump{cursor:pointer;color:var(--primary,#7c3aed)}
 				.by-derivation{font-size:12px;color:var(--text-muted,#6c757d)}
+				.by-hex-figure{display:inline-block;text-align:center}
+				.by-hex-figure svg{display:block;margin:0 auto}
+				.by-hex-figure .by-hex-name{font-size:16px;font-weight:600;margin-top:6px}
 			</style>
 		`);
+	}
+
+	// renderHexLines(hexInt, {movingMask, size}) → SVG 字串。bit0（初爻）在最下；
+	// 陽爻=實線一條、陰爻=中斷兩段；動爻（movingMask 對應 bit）用 accent 色 #4263EB 加粗 + 右側小圓點；一般爻用 currentColor。
+	function renderHexLines(hexInt, opts) {
+		opts = opts || {};
+		const movingMask = opts.movingMask || 0;
+		const size = opts.size || 60;
+		const accent = '#4263EB';
+		const w = size;
+		const lineH = Math.max(3, Math.round(size * 0.11));
+		const gap = Math.max(2, Math.round(size * 0.07));
+		const h = 6 * lineH + 5 * gap;
+		let rows = '';
+		for (let pos = 0; pos < 6; pos++) {
+			const yang = (hexInt >> pos) & 1;
+			const moving = (movingMask >> pos) & 1;
+			const y = h - (pos + 1) * lineH - pos * gap;
+			const stroke = moving ? accent : 'currentColor';
+			const strokeW = moving ? Math.max(2, lineH) : lineH;
+			let seg;
+			if (yang) {
+				seg = `<rect x="0" y="${y}" width="${w}" height="${strokeW}" fill="${stroke}"/>`;
+			} else {
+				const segW = w * 0.42;
+				seg = `<rect x="0" y="${y}" width="${segW}" height="${strokeW}" fill="${stroke}"/>` +
+					`<rect x="${w - segW}" y="${y}" width="${segW}" height="${strokeW}" fill="${stroke}"/>`;
+			}
+			const dot = moving ? `<circle cx="${w + 6}" cy="${y + strokeW / 2}" r="${Math.max(2, lineH / 2)}" fill="${accent}"/>` : '';
+			rows += seg + dot;
+		}
+		return `<svg width="${w + 14}" height="${h}" viewBox="0 0 ${w + 14} ${h}" xmlns="http://www.w3.org/2000/svg">${rows}</svg>`;
 	}
 
 	function _render_grid(state) {
@@ -69,8 +105,8 @@ frappe.pages['hexagram-lattice'].on_page_load = function (wrapper) {
 					`<tr><th style="text-align:center">${row[0].upper.symbol}<br>${row[0].upper.name}</th>` +
 					row
 						.map(
-							(c) => `<td class="by-hex-cell${c.n === state.selected ? ' selected' : ''}" data-n="${c.n}">
-								<div>${c.name}</div><div class="bits">${(c.n >>> 0).toString(2).padStart(6, '0')}</div></td>`
+							(c) => `<td class="by-hex-cell${c.n === state.selected ? ' selected' : ''}" data-n="${c.n}" title="${frappe.utils.escape_html(c.name)}">
+								${renderHexLines(c.n, { size: 32 })}</td>`
 						)
 						.join('') +
 					'</tr>'
@@ -99,21 +135,28 @@ frappe.pages['hexagram-lattice'].on_page_load = function (wrapper) {
 			`<li>${label}：<span class="by-jump" data-n="${r.n}">${r.name}(${r.n})</span> <span class="by-derivation">${mech}</span></li>`;
 
 		page.$body.find('.by-detail-area').html(`
-			<h4>${detail.name} <span class="by-derivation">${detail.upper.symbol}${detail.lower.symbol}・n=${detail.n}・0b${detail.bits}</span></h4>
-			<div class="by-derivation">${__('上卦')} ${detail.upper.name}（${detail.upper.nature}，${__('先天')}${detail.upper.xiantian}）／
+			<div class="by-hex-figure">${renderHexLines(detail.n, { size: 70 })}<div class="by-hex-name">${detail.name}</div></div>
+			<div class="by-derivation" style="margin-top:8px">${__('上卦')} ${detail.upper.name}（${detail.upper.nature}，${__('先天')}${detail.upper.xiantian}）／
 				${__('下卦')} ${detail.lower.name}（${detail.lower.nature}，${__('先天')}${detail.lower.xiantian}）／
 				${__('三才')} ${__('天')}${detail.sancai['天']} ${__('人')}${detail.sancai['人']} ${__('地')}${detail.sancai['地']}</div>
 			<table class="table table-sm" style="margin-top:8px">${lines}</table>
-			<h6>${__('結構變換（T1 bit 運算）')}</h6>
+			<h6>${__('結構變換')}</h6>
 			<ul>
-				${rel(__('錯卦'), detail.inverse, 'NOT')}
-				${rel(__('綜卦'), detail.reverse, 'bit reversal')}
-				${rel(__('互卦'), detail.mutual, 'bits 1-3 | 2-4')}
-				${rel(__('全爻變'), detail.all_moving, 'XOR 0b111111')}
+				${rel(__('錯卦'), detail.inverse, __('鏡像視角'))}
+				${rel(__('綜卦'), detail.reverse, __('倒過來看'))}
+				${rel(__('互卦'), detail.mutual, __('內部另一層結構'))}
+				${rel(__('全爻變'), detail.all_moving, __('六爻皆動'))}
 			</ul>
-			<h6>${__('一爻變鄰居（漢明距離 = 1）')}</h6>
+			<h6>${__('一爻變鄰居')}</h6>
 			<ul>${neighbors}</ul>
-			<div class="by-derivation">${frappe.utils.escape_html(detail.epistemic_note)}</div>
+			<details class="by-derivation"><summary>${__('研究細節')}</summary>
+				<div>n=${detail.n}・0b${detail.bits}</div>
+				<div>${rel(__('錯卦'), detail.inverse, 'NOT')}</div>
+				<div>${rel(__('綜卦'), detail.reverse, 'bit reversal')}</div>
+				<div>${rel(__('互卦'), detail.mutual, 'bits 1-3 | 2-4')}</div>
+				<div>${rel(__('全爻變'), detail.all_moving, 'XOR 0b111111')}</div>
+				<div>${frappe.utils.escape_html(detail.epistemic_note)}</div>
+			</details>
 		`);
 	}
 

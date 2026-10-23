@@ -57,30 +57,30 @@
    "fieldname": "original_hex",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "本卦（0–63）",
+   "label": "本卦（編號）",
    "reqd": 1
   },
   {
    "default": "0",
    "fieldname": "moving_mask",
    "fieldtype": "Int",
-   "label": "動爻 bitmask（0–63）"
+   "label": "動爻記號（研究用）"
   },
   {
    "fieldname": "struct_section",
    "fieldtype": "Section Break",
-   "label": "卦變結構（引擎計算，唯讀）"
+   "label": "卦變結構（原始資料）"
   },
   {
    "fieldname": "resulting_hex",
    "fieldtype": "Int",
-   "label": "之卦",
+   "label": "之卦（編號）",
    "read_only": 1
   },
   {
    "fieldname": "hamming",
    "fieldtype": "Int",
-   "label": "漢明距離",
+   "label": "變動爻數",
    "read_only": 1
   },
   {
@@ -90,36 +90,36 @@
   {
    "fieldname": "mutual_hex",
    "fieldtype": "Int",
-   "label": "互卦",
+   "label": "互卦（編號）",
    "read_only": 1
   },
   {
    "fieldname": "inverse_hex",
    "fieldtype": "Int",
-   "label": "錯卦",
+   "label": "錯卦（編號）",
    "read_only": 1
   },
   {
    "fieldname": "reverse_hex",
    "fieldtype": "Int",
-   "label": "綜卦",
+   "label": "綜卦（編號）",
    "read_only": 1
   },
   {
    "fieldname": "derivation2_section",
    "fieldtype": "Section Break",
-   "label": "DerivationChain（SESE 機制引用）"
+   "label": "推導紀錄（研究用）"
   },
   {
    "fieldname": "derivation",
    "fieldtype": "JSON",
-   "label": "推導鏈",
+   "label": "推導紀錄（研究用）",
    "read_only": 1
   },
   {
    "fieldname": "reflection_section",
    "fieldtype": "Section Break",
-   "label": "結構化反思（非預測斷言）"
+   "label": "我的反思"
   },
   {
    "fieldname": "reflection",

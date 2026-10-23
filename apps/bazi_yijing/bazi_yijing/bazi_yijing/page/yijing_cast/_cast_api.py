@@ -95,22 +95,36 @@ def _symbols_for(names):
 	)
 
 
-def _reflection_prompts(original, target, hamming):
-	"""結構化反思引導（引導提問，非斷言）。"""
+# 依動爻位置的開放式反思提問模板（禁止任何吉凶斷言字眼）
+_LINE_PROMPTS = {
+	1: "初爻動——事情才剛開始，你的起步方式是什麼？",
+	2: "二爻動——你在這件事裡扮演的角色、與身邊人的配合方式是什麼？",
+	3: "三爻動——正處在轉折的尷尬地帶，你猶豫或卡住的地方是什麼？",
+	4: "四爻動——你正靠近一個核心或關鍵人物，你打算怎麼靠近？",
+	5: "五爻動——你正站在能主導方向的位置，你想往哪裡帶？",
+	6: "上爻動——事情走到了盡頭或極致，接下來你想怎麼收尾或轉向？",
+}
+
+
+def _reflection_prompts(original, target, hamming, moving_mask):
+	"""結構化反思引導（依卦象結構生成 2–3 個開放式提問；規則模板，非吉凶斷言）。"""
 	prompts = [
 		f"本卦「{original.name}」的上下卦是{original.upper.nature}與{original.lower.nature}——"
 		f"你的處境中，哪一部分像「{original.upper.nature}」在上、哪一部分像「{original.lower.nature}」在下？",
 	]
 	if hamming:
+		moving_positions = [i + 1 for i in range(6) if moving_mask & (1 << i)]
+		for position in moving_positions[:1]:
+			prompts.append(_LINE_PROMPTS[position])
 		prompts.append(
-			f"有 {hamming} 個爻在動，狀態正轉向「{target.name}」——"
-			f"若把動爻視為你可以主動改變的變數，它對應現實中的哪個決定？"
+			f"這次共有 {hamming} 個爻在動，狀態正轉向「{target.name}」——"
+			f"若把動爻視為你可以主動改變的變數，它們對應現實中的哪些決定？"
 		)
 	else:
-		prompts.append("無動爻（靜卦）——當前結構若不施加外力即維持不變，這是你要的嗎？")
-	prompts.append(
-		"寫下你在讀到卦名時第一個聯想到的具體事件——注意：這個選擇是你做的（欠定映射），它反映你的注意力焦點。"
-	)
+		prompts.append("這一卦穩定不動——目前的局面你最想維持什麼？")
+		prompts.append(
+			"寫下你在讀到卦名時第一個聯想到的具體事件——注意：這個選擇是你做的（欠定映射），它反映你的注意力焦點。"
+		)
 	return prompts
 
 
@@ -150,7 +164,7 @@ def cast(question, cast_method=None, cast_input=None):
 		"hamming": doc.hamming,
 		"derivation": json.loads(doc.derivation),
 		"symbols": _symbols_for(names),
-		"reflection_prompts": _reflection_prompts(original, target, doc.hamming),
+		"reflection_prompts": _reflection_prompts(original, target, doc.hamming, moving),
 	}
 
 
