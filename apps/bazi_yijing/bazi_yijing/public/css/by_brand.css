@@ -4,6 +4,7 @@
 	--by-accent-soft: #EDF2FF;
 	--by-dark-card: #1B2A4A;     /* 深色主題卡底（星空感，僅卡片層使用） */
 	--by-dark-card-text: #E7ECF7;
+	--by-dark-card-muted: #9BA7C4; /* 卡內次要文字，對 --by-dark-card 對比度 ≈5.9:1（WCAG AA） */
 	/* 五行語意色 */
 	--by-wood: #2F9E44;
 	--by-fire: #E03131;
@@ -23,6 +24,9 @@
 	font-size: 1.15rem;
 	font-weight: 600;
 	line-height: 1.6;
+}
+.by-dark-card .by-muted {
+	color: var(--by-dark-card-muted);
 }
 
 /* accent 輔助類 */

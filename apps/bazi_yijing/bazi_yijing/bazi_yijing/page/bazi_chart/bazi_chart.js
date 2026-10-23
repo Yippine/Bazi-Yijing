@@ -139,6 +139,7 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 			<div class="page-side-panel hidden"></div>
 			<style>
 				.by-tier-chip{font-size:10px;border-radius:8px;padding:1px 6px;background:var(--bg-light-gray,#f3f3f3);border:1px solid var(--border-color,#ddd);cursor:help}
+				.by-term{cursor:pointer;border-bottom:1px dotted var(--text-muted,#6c757d)}
 				.by-pillar-table td,.by-pillar-table th{text-align:center;padding:6px 10px}
 				.by-god-tag{display:inline-block;font-size:11px;background:var(--bg-purple,#f0e7ff);border-radius:8px;padding:0 6px;margin:1px}
 				.by-derivation{font-size:12px;color:var(--text-muted,#6c757d)}
@@ -308,8 +309,8 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 					.join(' ');
 				const stemGod = p === 'day' ? __('日主') : c.ten_gods[zh[p][0] + '干' + gz[0]] || '';
 				return `<tr><th>${__(zh[p])}</th>
-					<td style="font-size:20px">${gz[0]}<div><span class="by-god-tag">${stemGod}</span></div></td>
-					<td style="font-size:20px">${gz[1]}<div class="by-derivation">${__('藏干')}：${hidden}</div></td></tr>`;
+					<td style="font-size:20px"><span class="by-term" data-term="${gz[0]}">${gz[0]}</span><div><span class="by-god-tag">${stemGod}</span></div></td>
+					<td style="font-size:20px"><span class="by-term" data-term="${gz[1]}">${gz[1]}</span><div class="by-derivation">${__('藏干')}：${hidden}</div></td></tr>`;
 			})
 			.join('');
 
@@ -395,8 +396,30 @@ frappe.pages['bazi-chart'].on_page_load = function (wrapper) {
 		`);
 	}
 
+	// 行內字卡 tooltip（P2 接點）：查詢 BY Glossary Card，查無詞條則靜默不彈窗。
+	function _show_glossary_tooltip(term) {
+		frappe.call({
+			method: 'bazi_yijing.bazi_yijing.page.by_glossary._glossary_api.get_term_card',
+			args: { term: term },
+		}).then((r) => {
+			const c = r.message;
+			if (!c) return;
+			const detailSnippet = (c.detail || '').slice(0, 120);
+			frappe.msgprint({
+				title: c.term,
+				message: `<div>${frappe.utils.escape_html(c.one_liner || '')}</div>
+					${detailSnippet ? `<div class="text-muted" style="margin-top:8px">${frappe.utils.escape_html(detailSnippet)}</div>` : ''}
+					<div style="margin-top:8px"><a href="/app/by-glossary" target="_blank">${__('在命理字典看更多')}</a></div>`,
+			});
+		});
+	}
+
 	// --- 事件層 ---
 	function _bind_events(page, state) {
+		page.$body.on('click', '.by-term', function (e) {
+			e.stopPropagation();
+			_show_glossary_tooltip($(this).data('term'));
+		});
 		page.$body.on('click', '.by-btn-next', () => {
 			_collect_wizard_step(state);
 			if (state.step < WIZARD_STEPS.length) {

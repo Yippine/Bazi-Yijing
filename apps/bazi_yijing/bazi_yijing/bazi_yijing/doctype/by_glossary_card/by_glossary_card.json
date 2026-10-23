@@ -1,0 +1,112 @@
+{
+ "actions": [],
+ "autoname": "field:term",
+ "creation": "2026-07-18 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "term",
+  "category",
+  "one_liner",
+  "detail",
+  "icon_hint",
+  "related_terms",
+  "source_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "term",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "詞條",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "分類",
+   "options": "基礎概念\n五行\n天干\n地支\n十神\n卦名",
+   "reqd": 1
+  },
+  {
+   "fieldname": "one_liner",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "一句白話",
+   "reqd": 1
+  },
+  {
+   "fieldname": "detail",
+   "fieldtype": "Text",
+   "label": "展開解釋"
+  },
+  {
+   "description": "卦名類存 0–63 整數字串",
+   "fieldname": "icon_hint",
+   "fieldtype": "Data",
+   "label": "圖示參數"
+  },
+  {
+   "description": "逗號分隔的關聯詞條",
+   "fieldname": "related_terms",
+   "fieldtype": "Small Text",
+   "label": "關聯詞條"
+  },
+  {
+   "fieldname": "source_note",
+   "fieldtype": "Data",
+   "label": "來源註記"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-18 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bazi Yijing",
+ "name": "BY Glossary Card",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "命理師",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 0,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 0,
+   "role": "占卜使用者",
+   "share": 0,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

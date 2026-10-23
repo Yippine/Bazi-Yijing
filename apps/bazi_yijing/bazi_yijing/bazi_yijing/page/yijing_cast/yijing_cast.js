@@ -96,6 +96,7 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 				.by-hex-figure svg{display:block;margin:0 auto}
 				.by-hex-figure .by-hex-name{font-size:20px;font-weight:600;margin-top:6px}
 				.by-hex-figure.by-hex-figure-sm .by-hex-name{font-size:13px;font-weight:600;margin-top:4px}
+				.by-term{cursor:pointer;border-bottom:1px dotted var(--text-muted,#6c757d)}
 				.by-hex-arrow{display:inline-block;vertical-align:middle;font-size:26px;margin:0 10px;color:var(--text-muted,#999)}
 				.by-hex-row{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;padding:10px 0}
 				.by-struct-row{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-start}
@@ -150,7 +151,7 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 		return `<div class="by-hex-figure${small}" title="${frappe.utils.escape_html(info.name)}">
 			${label ? `<div class="by-derivation">${label}</div>` : ''}
 			${svg}
-			<div class="by-hex-name">${info.name}</div>
+			<div class="by-hex-name by-term" data-term="${frappe.utils.escape_html(info.name)}">${info.name}</div>
 		</div>`;
 	}
 
@@ -217,8 +218,30 @@ frappe.pages['yijing-cast'].on_page_load = function (wrapper) {
 		`);
 	}
 
+	// 行內字卡 tooltip（P2 接點）：查詢 BY Glossary Card，查無詞條則靜默不彈窗。
+	function _show_glossary_tooltip(term) {
+		frappe.call({
+			method: 'bazi_yijing.bazi_yijing.page.by_glossary._glossary_api.get_term_card',
+			args: { term: term },
+		}).then((r) => {
+			const c = r.message;
+			if (!c) return;
+			const detailSnippet = (c.detail || '').slice(0, 120);
+			frappe.msgprint({
+				title: c.term,
+				message: `<div>${frappe.utils.escape_html(c.one_liner || '')}</div>
+					${detailSnippet ? `<div class="text-muted" style="margin-top:8px">${frappe.utils.escape_html(detailSnippet)}</div>` : ''}
+					<div style="margin-top:8px"><a href="/app/by-glossary" target="_blank">${__('在命理字典看更多')}</a></div>`,
+			});
+		});
+	}
+
 	// --- 事件層 ---
 	function _bind_events(page, state) {
+		page.$body.on('click', '.by-term', function (e) {
+			e.stopPropagation();
+			_show_glossary_tooltip($(this).data('term'));
+		});
 		page.$body.on('change', '[data-field="cast_method"]', function () {
 			page.$body.find('.by-num-input').toggle($(this).val() === '數字');
 		});
