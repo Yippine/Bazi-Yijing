@@ -1,0 +1,56 @@
+# 開發模式 override
+# 掛載本地 bazi_yijing app 到 container，修改 Python 即時生效（不需 rebuild）
+# translations/ 目錄 mount 讓 zh-TW CSV 版本控制，容器重建後不需重跑 make setup-i18n
+# 純 frappe 部署：無 erpnext/hrms translations 掛載（C2 chain 裁決）
+#
+# 使用方式（從專案根目錄執行）：
+#   make dev-up
+# 或手動：
+#   docker compose -p frappe_bazi_yijing -f docker/compose.yaml -f docker/compose.dev.yaml --env-file docker/.env.dev up -d
+
+services:
+  configurator:
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/bazi_yijing
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+
+  backend:
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/bazi_yijing
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+      - ../apps/bazi_yijing/translations/frappe:/home/frappe/frappe-bench/apps/frappe/frappe/translations
+
+  # frontend 也需要掛載 bazi_yijing，讓 nginx 可以提供 app 靜態資源
+  frontend:
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+      - ./resources/frappe.conf.template:/templates/nginx/frappe.conf.template:ro
+
+  queue-short:
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/bazi_yijing
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+      - ../apps/bazi_yijing/translations/frappe:/home/frappe/frappe-bench/apps/frappe/frappe/translations
+
+  queue-long:
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/bazi_yijing
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+      - ../apps/bazi_yijing/translations/frappe:/home/frappe/frappe-bench/apps/frappe/frappe/translations
+
+  scheduler:
+    environment:
+      PYTHONPATH: /home/frappe/frappe-bench/apps/bazi_yijing
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ../apps/bazi_yijing:/home/frappe/frappe-bench/apps/bazi_yijing
+      - ../apps/bazi_yijing/translations/frappe:/home/frappe/frappe-bench/apps/frappe/frappe/translations

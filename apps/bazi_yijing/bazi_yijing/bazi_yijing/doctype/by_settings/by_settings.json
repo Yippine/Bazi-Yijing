@@ -1,0 +1,60 @@
+{
+ "actions": [],
+ "creation": "2026-07-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "true_solar_default",
+  "default_cast_method",
+  "epistemic_label_level"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "description": "T2 近似：Meeus 均時差簡式，誤差 ±1 分",
+   "fieldname": "true_solar_default",
+   "fieldtype": "Check",
+   "label": "預設啟用真太陽時"
+  },
+  {
+   "default": "金錢",
+   "fieldname": "default_cast_method",
+   "fieldtype": "Select",
+   "label": "預設起卦法",
+   "options": "蓍草\n金錢\n數字"
+  },
+  {
+   "default": "全顯示",
+   "description": "每筆輸出帶 T1/T2/T3 標籤（結構真 ∧ 預測偽）",
+   "fieldname": "epistemic_label_level",
+   "fieldtype": "Select",
+   "label": "認識論標籤顯示層級",
+   "options": "全顯示\n僅T3\n隱藏"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-07-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bazi Yijing",
+ "name": "BY Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

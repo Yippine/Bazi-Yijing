@@ -195,9 +195,9 @@ cython_debug/
 .abstra/
 
 # Visual Studio Code
-#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore
 #   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
-#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
+#   and can be added to the global gitignore or merged into this file. However, if you prefer,
 #   you could uncomment the following to ignore the entire vscode folder
 # .vscode/
 # Temporary file for partial code execution
@@ -216,3 +216,71 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- BEGIN AI-CORE MANAGED (gitignore-sync) ---
+# ============================================================
+# AI Core .gitignore 模板
+# 維護：.claude/skills/gitignore-sync/references/gitignore.template
+# ============================================================
+
+# ── Claude Code：保留設定與技能，忽略執行狀態 ──────────────
+.claude/
+
+# ── AI Core：忽略任務執行與對話狀態 ────────────────────────
+.ai-core/tasks/
+.ai-core/sessions/
+.ai-core/chat/
+
+# ── AI Core self/：AI 自我狀態分級版控 ────────────────────
+# SOUL.md(憲法級)+RELATIONS.json(慢變·感情成長史) 入版控；
+# STATE.json(每 turn settle)+events.jsonl(append-only 高頻留痕) 為 runtime，不入版控。
+.ai-core/self/STATE.json
+.ai-core/self/events.jsonl
+.ai-core/self/decay-report.md
+.ai-core/self/DEPTH.json
+
+# ── AI Core Entity Cache ────────────────────────────────────
+.ai-core/.cache/
+.ai-core/projects/*/.cache/
+.ai-core/repos/*/.cache/
+
+# ── Obsidian App Config ─────────────────────────────────────
+.obsidian/
+
+# ── Resources：忽略媒體，保留 HTML Canvas ───────────────────
+**/resources/*
+!**/resources/*.html
+# 未來擴增格式加在此處（e.g. !**/resources/*.canvas）
+
+# ── External References（根目錄錨定）───────────────────────
+/references/
+
+# ── 圖片 / 影片 ─────────────────────────────────────────────
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.webm
+*.mov
+
+# ── 二進位文件格式 ──────────────────────────────────────────
+*.xmind
+
+# ── 暫存檔 ──────────────────────────────────────────────────
+tmp/
+.tmp_xmind*/
+
+# ── AI Core Secrets（本機環境變數，永不進版控）──────────────
+.ai-core/config/.env
+
+# ── docs-archive ImportLog（runtime 狀態，不入版控）─────────
+.ai-core/.import-log
+
+.ai-core/graph-dirty.list
+.ai-core/graph-dirty.lock
+
+# --- END AI-CORE MANAGED ---
+
+# Frappe docker dev env（機敏值走安全通道，勿入 git）
+docker/.env.dev

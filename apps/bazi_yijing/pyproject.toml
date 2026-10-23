@@ -1,0 +1,18 @@
+[project]
+name = "bazi_yijing"
+authors = [{ name = "Yippine" }]
+description = "八字排盤與易經占卜 — C_N(k) 生剋引擎、6-bit 卦變引擎、認識論分層（結構真 ∧ 預測偽）"
+requires-python = ">=3.10"
+readme = "README.md"
+dynamic = ["version"]
+license = { text = "MIT" }
+dependencies = [
+    "frappe",
+]
+
+[build-system]
+requires = ["flit_core>=3.4.0,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.flit.module]
+name = "bazi_yijing"

@@ -1,0 +1,178 @@
+{
+ "actions": [],
+ "autoname": "BY-CHART-.####",
+ "creation": "2026-07-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "birth_section",
+  "person_name",
+  "sex",
+  "birth_datetime",
+  "col_b1",
+  "tz_offset",
+  "true_solar",
+  "longitude",
+  "result_section",
+  "pillars",
+  "hidden_stems",
+  "ten_gods",
+  "col_c1",
+  "wuxing_distribution",
+  "luck_cycles",
+  "derivation_section",
+  "derivation_chain"
+ ],
+ "fields": [
+  {
+   "fieldname": "birth_section",
+   "fieldtype": "Section Break",
+   "label": "出生資料"
+  },
+  {
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "命主",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sex",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "性別",
+   "options": "男\n女",
+   "reqd": 1
+  },
+  {
+   "fieldname": "birth_datetime",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "出生時間（鐘表時）",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_b1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "8",
+   "fieldname": "tz_offset",
+   "fieldtype": "Float",
+   "label": "時區（UTC 偏移小時）"
+  },
+  {
+   "default": "0",
+   "fieldname": "true_solar",
+   "fieldtype": "Check",
+   "label": "真太陽時修正"
+  },
+  {
+   "depends_on": "eval:doc.true_solar",
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "出生地經度（東經為正）",
+   "mandatory_depends_on": "eval:doc.true_solar"
+  },
+  {
+   "fieldname": "result_section",
+   "fieldtype": "Section Break",
+   "label": "排盤結果（引擎計算，唯讀）"
+  },
+  {
+   "fieldname": "pillars",
+   "fieldtype": "JSON",
+   "label": "四柱",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hidden_stems",
+   "fieldtype": "JSON",
+   "label": "藏干",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ten_gods",
+   "fieldtype": "JSON",
+   "label": "十神（T3 系統建構）",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_c1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "wuxing_distribution",
+   "fieldtype": "JSON",
+   "label": "五行分布",
+   "read_only": 1
+  },
+  {
+   "fieldname": "luck_cycles",
+   "fieldtype": "JSON",
+   "label": "大運",
+   "read_only": 1
+  },
+  {
+   "fieldname": "derivation_section",
+   "fieldtype": "Section Break",
+   "label": "DerivationChain（SESE 機制引用）"
+  },
+  {
+   "fieldname": "derivation_chain",
+   "fieldtype": "JSON",
+   "label": "推導鏈",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bazi Yijing",
+ "name": "BY Chart",
+ "naming_rule": "Series",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "命理師",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "占卜使用者",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

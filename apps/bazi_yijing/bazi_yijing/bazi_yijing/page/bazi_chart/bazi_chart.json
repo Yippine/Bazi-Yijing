@@ -1,0 +1,25 @@
+{
+ "content": null,
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "module": "Bazi Yijing",
+ "name": "bazi-chart",
+ "page_name": "bazi-chart",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "命理師"
+  },
+  {
+   "role": "占卜使用者"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "八字排盤"
+}

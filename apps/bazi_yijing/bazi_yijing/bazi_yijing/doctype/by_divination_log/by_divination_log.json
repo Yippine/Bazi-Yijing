@@ -1,0 +1,180 @@
+{
+ "actions": [],
+ "autoname": "BY-DIV-.####",
+ "creation": "2026-07-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "cast_section",
+  "question",
+  "cast_method",
+  "cast_input",
+  "col_d1",
+  "original_hex",
+  "moving_mask",
+  "struct_section",
+  "resulting_hex",
+  "hamming",
+  "col_d2",
+  "mutual_hex",
+  "inverse_hex",
+  "reverse_hex",
+  "derivation2_section",
+  "derivation",
+  "reflection_section",
+  "reflection"
+ ],
+ "fields": [
+  {
+   "fieldname": "cast_section",
+   "fieldtype": "Section Break",
+   "label": "起卦"
+  },
+  {
+   "fieldname": "question",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "所問之事",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cast_method",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "起卦法",
+   "options": "蓍草\n金錢\n數字"
+  },
+  {
+   "fieldname": "cast_input",
+   "fieldtype": "Data",
+   "label": "起卦原始輸入（爻序記錄）"
+  },
+  {
+   "fieldname": "col_d1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "original_hex",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "本卦（0–63）",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "moving_mask",
+   "fieldtype": "Int",
+   "label": "動爻 bitmask（0–63）"
+  },
+  {
+   "fieldname": "struct_section",
+   "fieldtype": "Section Break",
+   "label": "卦變結構（引擎計算，唯讀）"
+  },
+  {
+   "fieldname": "resulting_hex",
+   "fieldtype": "Int",
+   "label": "之卦",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hamming",
+   "fieldtype": "Int",
+   "label": "漢明距離",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col_d2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mutual_hex",
+   "fieldtype": "Int",
+   "label": "互卦",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inverse_hex",
+   "fieldtype": "Int",
+   "label": "錯卦",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reverse_hex",
+   "fieldtype": "Int",
+   "label": "綜卦",
+   "read_only": 1
+  },
+  {
+   "fieldname": "derivation2_section",
+   "fieldtype": "Section Break",
+   "label": "DerivationChain（SESE 機制引用）"
+  },
+  {
+   "fieldname": "derivation",
+   "fieldtype": "JSON",
+   "label": "推導鏈",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reflection_section",
+   "fieldtype": "Section Break",
+   "label": "結構化反思（非預測斷言）"
+  },
+  {
+   "fieldname": "reflection",
+   "fieldtype": "Text",
+   "label": "反思記錄"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bazi Yijing",
+ "name": "BY Divination Log",
+ "naming_rule": "Series",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "命理師",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "占卜使用者",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,132 @@
+{
+ "actions": [],
+ "autoname": "BY-SYM-.####",
+ "creation": "2026-07-03 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "entity_type",
+  "mapping_key",
+  "symbol_meaning",
+  "epistemic_tier",
+  "verdict",
+  "boundary_section",
+  "context_c1",
+  "context_c2",
+  "context_c3",
+  "source_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "entity_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "實體類型",
+   "options": "卦\n爻\n十神\n五行\n八卦",
+   "reqd": 1
+  },
+  {
+   "fieldname": "mapping_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "映射鍵（如：乾、正官、木）",
+   "reqd": 1
+  },
+  {
+   "fieldname": "symbol_meaning",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "象意",
+   "reqd": 1
+  },
+  {
+   "description": "T1 純數學 / T2 觀察 / T3 系統建構+詮釋跳躍",
+   "fieldname": "epistemic_tier",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "認識論層級",
+   "options": "T1\nT2\nT3",
+   "reqd": 1
+  },
+  {
+   "fieldname": "verdict",
+   "fieldtype": "Select",
+   "label": "裁決",
+   "options": "\nHold\nWeak\nFail"
+  },
+  {
+   "fieldname": "boundary_section",
+   "fieldtype": "Section Break",
+   "label": "取象邊界（C₁C₂C₃，缺一降精度）"
+  },
+  {
+   "fieldname": "context_c1",
+   "fieldtype": "Check",
+   "label": "C₁ 同系統"
+  },
+  {
+   "fieldname": "context_c2",
+   "fieldtype": "Check",
+   "label": "C₂ 近似尺度"
+  },
+  {
+   "fieldname": "context_c3",
+   "fieldtype": "Check",
+   "label": "C₃ 歷史驗證"
+  },
+  {
+   "fieldname": "source_note",
+   "fieldtype": "Data",
+   "label": "來源註記"
+  }
+ ],
+ "links": [],
+ "modified": "2026-07-03 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bazi Yijing",
+ "name": "BY Symbol Mapping",
+ "naming_rule": "Series",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "命理師",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "占卜使用者",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
