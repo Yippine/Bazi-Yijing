@@ -280,6 +280,9 @@ tmp/
 .ai-core/graph-dirty.list
 .ai-core/graph-dirty.lock
 
+# ── AI Core runtime 鎖檔（hook 節流／圖譜髒旗標，不入版控；261028 i65）──
+.ai-core/graph-dirty.*
+.ai-core/.h13-throttle.*
 # --- END AI-CORE MANAGED ---
 
 # Frappe docker dev env（機敏值走安全通道，勿入 git）
